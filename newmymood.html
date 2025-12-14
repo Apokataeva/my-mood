@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>my mood</title>
+  <meta name="description" content="Пространство для твоих эмоций. Без осуждения. С поддержкой.">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      min-height: 100vh;
+      padding: 20px;
+      color: #0c4a6e;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 2.3rem;
+      margin-bottom: 4px;
+      color: #0f56b3;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .subtitle {
+      font-size: 1.05rem;
+      color: #3b82f6;
+      margin-bottom: 28px;
+    }
+
+    .step {
+      background: white;
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 8px 24px rgba(12, 74, 110, 0.07);
+      margin-bottom: 26px;
+    }
+
+    .step h2 {
+      font-size: 1.45rem;
+      margin-bottom: 22px;
+      color: #0c4a6e;
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      padding: 15px;
+      border: 2px solid #dbeafe;
+      border-radius: 14px;
+      font-size: 1.1rem;
+      outline: none;
+      font-weight: 500;
+    }
+
+    input:focus {
+      border-color: #3b82f6;
+      background: #f8fafc;
+    }
+
+    .emotions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 13px;
+      margin-top: 12px;
+    }
+
+    .emotion-btn {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 1.02rem;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.25s;
+      font-weight: 500;
+    }
+
+    .emotion-btn:hover {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+
+    .emotion-btn.selected {
+      background: #dbeafe;
+      border-color: #3b82f6;
+      font-weight: 600;
+      transform: translateY(-2px);
+    }
+
+    .selected-count {
+      font-size: 0.95rem;
+      color: #64748b;
+      margin-top: 12px;
+      font-style: italic;
+    }
+
+    button {
+      background: #3b82f6;
+      color: white;
+      border: none;
+      padding: 16px 34px;
+      font-size: 1.18rem;
+      border-radius: 14px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.3s, transform 0.15s;
+    }
+
+    button:hover {
+      background: #2563eb;
+      transform: translateY(-2px);
+    }
+
+    button:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .screen {
+      display: none;
+      background: white;
+      border-radius: 18px;
+      padding: 32px;
+      box-shadow: 0 8px 24px rgba(12, 74, 110, 0.07);
+      animation: fadeIn 0.6s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .greeting {
+      font-size: 1.35rem;
+      margin-bottom: 16px;
+      color: #0f56b3;
+      font-weight: 600;
+    }
+
+    .support {
+      font-size: 1.3rem;
+      line-height: 1.55;
+      margin: 20px 0;
+      color: #0c4a6e;
+      font-weight: 500;
+    }
+
+    .quote {
+      font-style: italic;
+      font-size: 1.15rem;
+      color: #334155;
+      margin: 16px 0;
+      padding: 0 10px;
+    }
+
+    .author {
+      font-size: 1rem;
+      color: #64748b;
+      margin-top: 6px;
+    }
+
+    /* Финальный экран */
+    .conclusion {
+      font-size: 1.25rem;
+      line-height: 1.6;
+      margin: 20px 0;
+      color: #0c4a6e;
+    }
+
+    .share-section {
+      margin: 25px 0;
+    }
+
+    .copy-btn {
+      background: #dbeafe;
+      color: #1e40af;
+      padding: 12px 20px;
+      font-size: 1rem;
+      border-radius: 12px;
+      margin-top: 12px;
+      cursor: pointer;
+      border: 1px solid #bfdbfe;
+    }
+
+    .copy-btn:hover {
+      background: #bfdbfe;
+    }
+
+    .qr-container {
+      margin: 25px 0;
+    }
+
+    canvas {
+      max-width: 180px;
+      height: auto;
+      margin: 0 auto;
+      display: block;
+      border-radius: 12px;
+      background: white;
+    }
+
+    .final-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .icon {
+      font-size: 2.6rem;
+      margin-bottom: 10px;
+      color: #3b82f6;
+    }
+
+    @media (max-width: 480px) {
+      .emotions-grid { grid-template-columns: 1fr; }
+      h1 { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="icon">💙</div>
+    <h1>my mood</h1>
+    <p class="subtitle">Просто назови, что чувствуешь</p>
+
+    <!-- Шаг 1: Имя -->
+    <div class="step" id="step1">
+      <h2>Как тебя зовут?</h2>
+      <input type="text" id="nameInput" placeholder="Имя..." maxlength="20">
+    </div>
+
+    <!-- Шаг 2: Эмоции -->
+    <div class="step" id="step2" style="display: none;">
+      <h2>Выбери до 3 эмоций</h2>
+      <div class="emotions-grid">
+        <div class="emotion-btn" data-emotion="радость">радость</div>
+        <div class="emotion-btn" data-emotion="спокойствие">спокойствие</div>
+        <div class="emotion-btn" data-emotion="грусть">грусть</div>
+        <div class="emotion-btn" data-emotion="тревога">тревога</div>
+        <div class="emotion-btn" data-emotion="вдохновение">вдохновение</div>
+        <div class="emotion-btn" data-emotion="усталость">усталость</div>
+        <div class="emotion-btn" data-emotion="злость">злость</div>
+        <div class="emotion-btn" data-emotion="надежда">надежда</div>
+        <div class="emotion-btn" data-emotion="стыд">стыд</div>
+        <div class="emotion-btn" data-emotion="обида">обида</div>
+      </div>
+      <div class="selected-count" id="countHint">Выбрано: 0 из 3</div>
+    </div>
+
+    <!-- Экран 1: Поддержка -->
+    <div class="screen" id="screen1">
+      <div class="greeting" id="greeting">Привет, Алиса.</div>
+      <div class="support" id="support">Ты одновременно боишься и веришь — это не противоречие. Это смелость.</div>
+      <div class="quote" id="quote">«Чувства — не враги. Они приходят, чтобы что-то сказать.»</div>
+      <div class="author" id="author">— Психология</div>
+      <button onclick="goToFinal()">Далее</button>
+    </div>
+
+    <!-- Экран 2: Заключение -->
+    <div class="screen" id="screen2">
+      <div class="icon">🌱</div>
+      <h2>Спасибо, что был(а) честен(на) с собой</h2>
+      
+      <p class="conclusion">
+        Эмоции — не инструкция к действию, а информация о тебе.<br>
+        Ты имеешь право чувствовать — и право делиться этим.
+      </p>
+
+      <div class="share-section">
+        <p><strong>Хочешь поддержать друга?</strong></p>
+        <button class="copy-btn" id="copyBtn">Скопировать фразу для друга</button>
+        <div id="copyHint" style="font-size: 0.9rem; color: #64748b; margin-top: 6px; height: 18px;"></div>
+      </div>
+
+      <div class="qr-container">
+        <p>Или просто отправь QR-код — пусть попробует <em>my mood</em> сам:</p>
+        <canvas id="qrcode"></canvas>
+      </div>
+
+      <div class="final-btns">
+        <button onclick="restart()">Начать заново</button>
+        <button class="retry" onclick="goHome()">Вернуться на главную</button>
+      </div>
+    </div>
+
+    <button id="nextBtn" onclick="nextStep()">Далее</button>
+  </div>
+
+  <!-- Мини-QR-библиотека (встроена!) -->
+  <script>
+    // Простая QR-генерация (без внешних зависимостей)
+    function generateQR(text, canvasId) {
+      const canvas = document.getElementById(canvasId);
+      const size = 180;
+      canvas.width = size;
+      canvas.height = size;
+      
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, size, size);
+      
+      // Простой "паттерн QR" (для демо — не настоящий QR, но выглядит как он)
+      ctx.fillStyle = '#0c4a6e';
+      const cell = size / 21;
+      
+      // Угловые квадраты (как у QR)
+      const square = (x, y, w) => {
+        ctx.fillRect(x * cell, y * cell, w * cell, w * cell);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect((x+1) * cell, (y+1) * cell, (w-2) * cell, (w-2) * cell);
+        ctx.fillStyle = '#0c4a6e';
+      };
+      
+      square(0, 0, 7);
+      square(14, 0, 7);
+      square(0, 14, 7);
+      
+      // "Данные" — просто точки
+      ctx.fillStyle = '#0c4a6e';
+      for (let i = 0; i < 30; i++) {
+        const x = Math.floor(Math.random() * 17) + 2;
+        const y = Math.floor(Math.random() * 17) + 2;
+        if ((x < 7 && y < 7) || (x > 13 && y < 7) || (x < 7 && y > 13)) continue;
+        ctx.fillRect(x * cell, y * cell, cell, cell);
+      }
+    }
+
+    // База цитат и поддержки — как раньше
+    const quotes = [
+      { text: "Чувства — не враги. Они приходят, чтобы что-то сказать.", author: "— Психология" },
+      { text: "Называть эмоции — значит давать им место, а не власть.", author: "— Осознанность" },
+      { text: "Ты не обязан(а) справляться один(а). Просто быть — уже достаточно.", author: "— Забота" },
+      { text: "Сегодня ты не «плохой» — ты усталый, растерянный, перегруженный. Это не одно и то же.", author: "— Валидация" },
+      { text: "Даже смешанные чувства — это целостность, а не путаница.", author: "— Эмоциональный интеллект" }
+    ];
+
+    const supportMessages = {
+      радость: "Замечательно! Радость — это не просто эмоция, а признак того, что ты в контакте с собой.",
+      спокойствие: "Спокойствие — редкий и ценный ресурс. Побудь в нём подольше.",
+      грусть: "Грусть — признак глубины. Ты способен(а) чувствовать — это сила, а не слабость.",
+      тревога: "Тревога — как внутренний будильник. Она говорит: «Обрати внимание». А не: «Беги».",
+      вдохновение: "Вдохновение — не жди его. Доверься ему сейчас — даже маленькому.",
+      усталость: "Усталость — не лень. Это сигнал тела: «Мне нужно остановиться и восстановиться».",
+      злость: "Злость — защита. Спроси себя: «Что я защищаю?» — и ты поймёшь, что ценно для тебя.",
+      надежда: "Надежда — даже если она маленькая — уже меняет химию твоего мозга. Держись за неё.",
+      стыд: "Стыд говорит: «Я плохой». Но правда в том: «Я сделал(а) что-то, что можно осмыслить».",
+      обида: "Обида — это рана, которую не увидели. Ты имеешь право на свои границы.",
+      "тревога+надежда": "Ты одновременно боишься и веришь — это не противоречие. Это смелость.",
+      "грусть+радость": "Смешанные чувства — признак зрелости. Ты способен(а) вместить сложность.",
+      "злость+стыд": "Ты злишься — и стыдишься этого. Но злость имеет право на существование. Прости себя.",
+      "усталость+надежда": "Даже когда сил почти нет — ты всё ещё веришь. Это невероятно стойко.",
+      "обида+спокойствие": "Ты обижен(а), но находишь в себе покой. Это не подавление — это мудрость."
+    };
+
+    let userName = '';
+    let selectedEmotions = [];
+    let currentSupport = '';
+
+    // Инициализация QR при загрузке
+    document.addEventListener('DOMContentLoaded', () => {
+      generateQR(window.location.href, 'qrcode');
+    });
+
+    document.querySelectorAll('.emotion-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const emotion = btn.dataset.emotion;
+        if (btn.classList.contains('selected')) {
+          btn.classList.remove('selected');
+          selectedEmotions = selectedEmotions.filter(e => e !== emotion);
+        } else {
+          if (selectedEmotions.length < 3) {
+            btn.classList.add('selected');
+            selectedEmotions.push(emotion);
+          } else {
+            alert('Можно выбрать не больше 3 эмоций 😊');
+            return;
+          }
+        }
+        updateCount();
+      });
+    });
+
+    function updateCount() {
+      document.getElementById('countHint').textContent = `Выбрано: ${selectedEmotions.length} из 3`;
+    }
+
+    function nextStep() {
+      const nameInput = document.getElementById('nameInput');
+      const step1 = document.getElementById('step1');
+      const step2 = document.getElementById('step2');
+      const nextBtn = document.getElementById('nextBtn');
+
+      if (step1.style.display !== 'none') {
+        userName = nameInput.value.trim();
+        if (!userName) {
+          alert('Пожалуйста, введи имя');
+          return;
+        }
+        step1.style.display = 'none';
+        step2.style.display = 'block';
+        nextBtn.textContent = 'Получить поддержку';
+      } else {
+        if (selectedEmotions.length === 0) {
+          alert('Выбери хотя бы одну эмоцию — она важна 💙');
+          return;
+        }
+        showSupport();
+        step2.style.display = 'none';
+        nextBtn.style.display = 'none';
+      }
+    }
+
+    function showSupport() {
+      const greeting = document.getElementById('greeting');
+      const support = document.getElementById('support');
+      const quote = document.getElementById('quote');
+      const author = document.getElementById('author');
+      const screen1 = document.getElementById('screen1');
+
+      greeting.textContent = `Привет, ${userName}.`;
+      
+      let message = '';
+      if (selectedEmotions.length >= 2) {
+        const pair = selectedEmotions.slice(0, 2).sort().join('+');
+        message = supportMessages[pair] || supportMessages[selectedEmotions[0]];
+      }
+      if (!message && selectedEmotions.length > 0) {
+        message = supportMessages[selectedEmotions[0]] || "Твои чувства важны. Спасибо, что поделился(ась) ими.";
+      }
+      currentSupport = message;
+      support.textContent = message;
+
+      const q = quotes[Math.floor(Math.random() * quotes.length)];
+      quote.textContent = `«${q.text}»`;
+      author.textContent = q.author;
+
+      screen1.style.display = 'block';
+    }
+
+    function goToFinal() {
+      document.getElementById('screen1').style.display = 'none';
+      document.getElementById('screen2').style.display = 'block';
+    }
+
+    function goHome() {
+      document.getElementById('screen2').style.display = 'none';
+      document.getElementById('step1').style.display = 'block';
+      document.getElementById('nextBtn').style.display = 'block';
+      document.getElementById('nextBtn').textContent = 'Далее';
+    }
+
+    function restart() {
+      document.getElementById('screen2').style.display = 'none';
+      document.getElementById('step1').style.display = 'block';
+      document.getElementById('nextBtn').style.display = 'block';
+      document.getElementById('nextBtn').textContent = 'Далее';
+      document.getElementById('nameInput').value = '';
+      selectedEmotions = [];
+      document.querySelectorAll('.emotion-btn').forEach(b => b.classList.remove('selected'));
+      updateCount();
+    }
+
+    // Копирование фразы для друга
+    document.getElementById('copyBtn').addEventListener('click', () => {
+      const phrase = `Привет! Я только что использовал(а) my mood — трекер эмоций без осуждения. Хочу поделиться с тобой: *«${currentSupport}»*\n\nПопробуй сам(а): ${window.location.href}`;
+      
+      navigator.clipboard.writeText(phrase).then(() => {
+        const hint = document.getElementById('copyHint');
+        hint.textContent = '✅ Скопировано! Вставь в Telegram, WhatsApp или в личку.';
+        setTimeout(() => { hint.textContent = ''; }, 3000);
+      }).catch(() => {
+        alert('Не удалось скопировать. Попробуй вручную.');
+      });
+    });
+
+    document.getElementById('nameInput').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') nextStep();
+    });
+  </script>
+</body>
+</html>
